@@ -137,7 +137,7 @@ function InCombatLockdown() return combat end
 -- nameplateShowFriendlyPlayers, and plates only show in combat unless ShowAll is on.
 local cvars = { nameplateShowFriendlyPlayers = "0", nameplateShowAll = "0",
                 nameplateShowFriendlyNpcs = "0", nameplateShowEnemies = "1",
-                nameplateMaxDistance = "20", UnitNameFriendlyPlayerName = "1" }
+                nameplateMaxDistance = "20", UnitNameFriendlyPlayerName = "1", UnitNameNPC = "0" }
 local unknownSets = 0
 -- CVar names are case-insensitive in the real client
 local function cvarKey(n)
@@ -507,6 +507,26 @@ ok(cvars.nameplateShowFriends == "1" and unknownSets == 0, "classic client: uses
 group.kind = nil
 fire("GROUP_ROSTER_UPDATE"); flush()
 ok(cvars.nameplateShowFriends == "0", "classic client: restored")
+
+-- ---------------------------------------------------- NPC names over plates
+ns.testMode = nil
+cvars = { nameplateShowFriendlyPlayers = "0", nameplateShowAll = "0", nameplateShowFriendlyNpcs = "1",
+          UnitNameNPC = "0", UnitNameFriendlyPlayerName = "1", nameplateMaxDistance = "20" }
+local function npcState() return cvars.nameplateShowFriendlyNpcs .. cvars.UnitNameNPC end
+group.kind = nil; ns:Refresh()
+ok(npcState() == "10", "solo: NPC settings untouched")
+group.kind = "party"; ns:Refresh()
+ok(npcState() == "01", "grouped: NPC names on, NPC plates off")
+ns:SetTestMode(true)
+ok(cvars.nameplateShowFriendlyNpcs == "1", "grouped test mode: NPC plates on")
+ns:SetTestMode(false)
+ok(npcState() == "01", "grouped test mode off: back to NPC names")
+SlashCmdList.AAPARTYBEACON("npcnames off")
+ok(npcState() == "10", "/pb npcnames off restores both")
+SlashCmdList.AAPARTYBEACON("npcnames on")
+ok(npcState() == "01", "/pb npcnames on")
+group.kind = nil; ns:Refresh()
+ok(npcState() == "10", "left group: NPC settings restored")
 
 print(string.format("%d passed, %d failed", pass, fail))
 if fail > 0 then error("tests failed") end

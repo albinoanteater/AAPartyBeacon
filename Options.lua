@@ -330,20 +330,24 @@ function ns:CreateOptions()
         .. "grouped, so party members don't get two names. Other friendly players' names hide too. "
         .. "Put back when you leave group or log out.")
 
-    Header(f, "Shared world markers", R, -320)
+    Check(f, "NPC names, not nameplates", "npcNames", R, -306,
+        "While you're grouped, NPCs show their floating name and title (such as <Innkeeper>) instead of a "
+        .. "nameplate. Put back when you leave group or log out.")
+
+    Header(f, "Shared world markers", R, -344)
     local note = f:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    note:SetPoint("TOPLEFT", R, -344)
+    note:SetPoint("TOPLEFT", R, -368)
     note:SetWidth(240)
     note:SetJustifyH("LEFT")
     note:SetText("Inside dungeons and raids the game blocks addons from friendly nameplates, "
         .. "so beacons can't show there. This puts real raid icons on party members instead. "
         .. "|cffffaa00Everyone in the group sees them.|r It never takes an icon that's "
         .. "already in use and only clears icons it placed.")
-    Cycle(f, "Place markers", "worldIcons", MARKER_MODES, R, -430)
+    Cycle(f, "Place markers", "worldIcons", MARKER_MODES, R, -454)
     local iconLabel = f:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    iconLabel:SetPoint("TOPLEFT", R + 4, -474)
+    iconLabel:SetPoint("TOPLEFT", R + 4, -498)
     iconLabel:SetText("Icon for each party member")
-    for i = 1, 4 do IconPicker(f, i, R + 4 + (i - 1) * 40, -490) end
+    for i = 1, 4 do IconPicker(f, i, R + 4 + (i - 1) * 40, -514) end
 
     local reset = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
     reset:SetSize(120, 22)

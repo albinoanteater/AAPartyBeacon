@@ -2,7 +2,7 @@
 
 A personal fork of [PartyBeacon by QapHub](https://github.com/QapHub/PartyBeacon), for me and my friends. Changes from the original:
 - Turning test mode off puts friendly NPC nameplates back the way you had them.
-- NPCs keep their nameplates; only other players' (and their pets') are hidden.
+- NPCs keep their names and titles while you're grouped; only other players' (and their pets') nameplates are hidden.
 - `/pb gamenames on` works with any beacon style, not just Names only.
 
 **Coming from PartyBeacon?** Delete the old `PartyBeacon` folder first. Running both makes them fight over nameplates. Settings start fresh.
@@ -34,6 +34,7 @@ You can also bind a toggle key under Key Bindings > AddOns.
 - Hides other friendly players' nameplates (and their pets') so your party stands out. NPCs and your target are never hidden
 - Can hide Blizzard's bar on party members, leaving only the beacon and name
 - Can hide the game's own floating names for friendly players while you're grouped (`/pb gamenames on`). They come back when you leave group or log out
+- Shows NPCs' floating names and titles instead of nameplates while you're grouped (`/pb npcnames off` to leave them alone). Test mode turns NPC plates on for as long as it runs, so you can preview on an NPC
 - Click-through friendly plates, max nameplate range, whole raid or just your subgroup
 
 **Shared world markers** (off by default)
@@ -64,7 +65,7 @@ You can also bind a toggle key under Key Bindings > AddOns.
 Don't use Code > Download ZIP: its folder is called `AAPartyBeacon-main`, and WoW won't load it under that name.
 
 ## Release
-Set the new version in `AAPartyBeacon.toc` and `Core.lua`, commit, then push a matching tag such as `v1.1.0-aa.2`. GitHub Actions tests, zips and publishes it.
+Set the new version in `AAPartyBeacon.toc` and `Core.lua`, commit, then push a matching tag such as `v1.1.0-aa.3`. GitHub Actions tests, zips and publishes it.
 
 ## License
 MIT, see [LICENSE](LICENSE).
