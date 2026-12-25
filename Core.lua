@@ -22,7 +22,7 @@ local DEFAULTS = {
     -- health bars, no other nameplates. Overrides the matching settings
     -- below without changing them, so turning it off brings your look back.
     namesOnly      = false,
-    hideGameNames  = false,      -- names only: hide the game's own friendly player names while grouped
+    hideGameNames  = false,      -- hide the game's own friendly player names while grouped
 
     -- beacon over the head
     style          = "arrow",    -- arrow | chevron | diamond | beam | mark | hunter | none
@@ -284,7 +284,7 @@ function ns:ApplySettings()
     -- own "1" as the original and leave NPC plates on afterwards.
     WantCVar("nameplateShowFriendlyNpcs", npcs)
     WantCVar("nameplateMaxDistance", (active and db.farPlates) and "41" or nil)
-    WantCVar("UnitNameFriendlyPlayerName", (active and db.namesOnly and db.hideGameNames) and "0" or nil)
+    WantCVar("UnitNameFriendlyPlayerName", (active and db.hideGameNames) and "0" or nil)
 
     local NP = C_NamePlate
     if NP and NP.SetNamePlateFriendlyClickThrough then
@@ -554,7 +554,7 @@ local function Help()
         "/pb on | off | toggle",
         "/pb test - preview on your current target (works solo)",
         "/pb names on|off - names only: just a coloured name, no beacon or bars",
-        "/pb gamenames on|off - (names only) hide the game's own player names",
+        "/pb gamenames on|off - hide the game's own player names while grouped",
         "/pb style arrow|chevron|diamond|beam|mark|hunter|none",
         "/pb color slot|class|custom|rainbow  (beacon colour)",
         "/pb name slot|class|custom|rainbow|off  (name colour)",
@@ -611,7 +611,7 @@ SlashCmdList.PARTYBEACON = function(msg)
         Print("names only " .. (db.namesOnly and "|cff33ff33on|r - just a coloured name over party members" or "off"))
     elseif cmd == "gamenames" and (arg == "on" or arg == "off") then
         db.hideGameNames = (arg == "on"); ns:Refresh()
-        Print(db.hideGameNames and "the game's own player names will be hidden while grouped in names-only mode"
+        Print(db.hideGameNames and "the game's own player names will be hidden while grouped"
             or "the game's own player names are left alone")
     elseif cmd == "status" then Status()
     elseif cmd == "debug" then ns:Debug()

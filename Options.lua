@@ -325,16 +325,10 @@ function ns:CreateOptions()
     Check(f, "Max nameplate range", "farPlates", R, -210,
         "Raises nameplate distance to the client maximum so beacons show from further away.")
     Cycle(f, "Who to highlight in a raid", "scope", SCOPES, R, -240)
-    local gn = Check(f, "Hide game's player names", "hideGameNames", R, -282,
-        "Names only mode: hides the game's own floating names for friendly players while you're "
+    Check(f, "Hide game's player names", "hideGameNames", R, -282,
+        "Hides the game's own floating names for friendly players while you're "
         .. "grouped, so party members don't get two names. Other friendly players' names hide too. "
         .. "Put back when you leave group or log out.")
-    local gnUpdate = gn.Update
-    gn.Update = function()
-        gnUpdate()
-        gn:SetAlpha(ns.db.namesOnly and 1 or 0.35)
-        gn:EnableMouse(ns.db.namesOnly and true or false)
-    end
 
     Header(f, "Shared world markers", R, -320)
     local note = f:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
