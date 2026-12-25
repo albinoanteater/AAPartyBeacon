@@ -1,5 +1,5 @@
 <Bindings>
-    <Binding name="PARTYBEACON_TOGGLE" header="PARTYBEACON" category="ADDONS">
-        PartyBeacon_Toggle()
+    <Binding name="AAPARTYBEACON_TOGGLE" header="AAPARTYBEACON" category="ADDONS">
+        AAPartyBeacon_Toggle()
     </Binding>
 </Bindings>

@@ -237,7 +237,7 @@ end
 
 function ns:CreateOptions()
     if self.options then return end
-    local f = CreateFrame("Frame", "PartyBeaconOptions", UIParent, BACKDROP)
+    local f = CreateFrame("Frame", "AAPartyBeaconOptions", UIParent, BACKDROP)
     self.options = f
     f:SetSize(560, 640)
     f:SetPoint("CENTER")
@@ -262,11 +262,11 @@ function ns:CreateOptions()
         bg:SetColorTexture(0, 0, 0, 0.85)
     end
     f:Hide()
-    tinsert(UISpecialFrames, "PartyBeaconOptions")   -- Escape closes it
+    tinsert(UISpecialFrames, "AAPartyBeaconOptions")   -- Escape closes it
 
     local title = f:CreateFontString(nil, "ARTWORK", "GameFontNormalHuge")
     title:SetPoint("TOP", 0, -18)
-    title:SetText("|cff33ffccParty|rBeacon")
+    title:SetText("|cff33ffccAAParty|rBeacon")
 
     local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", -6, -6)
@@ -349,7 +349,7 @@ function ns:CreateOptions()
     reset:SetSize(120, 22)
     reset:SetPoint("BOTTOMRIGHT", -24, 20)
     reset:SetText("Defaults")
-    reset:SetScript("OnClick", function() SlashCmdList.PARTYBEACON("reset") end)
+    reset:SetScript("OnClick", function() SlashCmdList.AAPARTYBEACON("reset") end)
 
     local ver = f:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
     ver:SetPoint("BOTTOMLEFT", 24, 26)
@@ -373,21 +373,21 @@ end
 -- A stub entry in the game's AddOns options list that opens the window.
 function ns:RegisterSettingsPanel()
     local p = CreateFrame("Frame")
-    p.name = "PartyBeacon"
+    p.name = "AAPartyBeacon"
     local t = p:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     t:SetPoint("TOPLEFT", 16, -16)
-    t:SetText("PartyBeacon")
+    t:SetText("AAPartyBeacon")
     local b = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
     b:SetSize(200, 26)
     b:SetPoint("TOPLEFT", 16, -50)
-    b:SetText("Open PartyBeacon options")
+    b:SetText("Open AAPartyBeacon options")
     b:SetScript("OnClick", function()
         if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end
         if InterfaceOptionsFrame and InterfaceOptionsFrame:IsShown() then HideUIPanel(InterfaceOptionsFrame) end
         ns.options:Show()
     end)
     if Settings and Settings.RegisterCanvasLayoutCategory then
-        local cat = Settings.RegisterCanvasLayoutCategory(p, "PartyBeacon")
+        local cat = Settings.RegisterCanvasLayoutCategory(p, "AAPartyBeacon")
         Settings.RegisterAddOnCategory(cat)
     elseif InterfaceOptions_AddCategory then
         InterfaceOptions_AddCategory(p)

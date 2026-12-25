@@ -4,7 +4,7 @@
 
 local _, ns = ...
 
-local MEDIA = "Interface\\AddOns\\PartyBeacon\\Media\\"
+local MEDIA = "Interface\\AddOns\\AAPartyBeacon\\Media\\"
 ns.MEDIA = MEDIA
 
 local RAID_ICONS = "Interface\\TargetingFrame\\UI-RaidTargetingIcons"

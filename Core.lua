@@ -1,4 +1,4 @@
--- PartyBeacon: makes your party members easy to pick out in a crowd.
+-- AAPartyBeacon: makes your party members easy to pick out in a crowd.
 --
 -- What it can do, and why it works the way it does:
 --   * Beacons + coloured names are drawn on top of party members' NAMEPLATES.
@@ -11,9 +11,9 @@
 --     party members' heads. Those are SHARED: the whole group sees them.
 
 local ADDON, ns = ...
-_G.PartyBeacon = ns
+_G.AAPartyBeacon = ns
 
-ns.version = "1.1.0"
+ns.version = "1.1.0-aa.1"
 
 local DEFAULTS = {
     enabled        = true,
@@ -73,7 +73,7 @@ ns.ICON_NAMES = { "Star", "Circle", "Diamond", "Triangle", "Moon", "Square", "Cr
 -- helpers
 -- ---------------------------------------------------------------------------
 local function Print(msg)
-    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccPartyBeacon|r: " .. tostring(msg))
+    DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccAAPartyBeacon|r: " .. tostring(msg))
 end
 ns.Print = Print
 
@@ -458,7 +458,7 @@ function ns:SetEnabled(on)
 end
 
 function ns:Toggle() self:SetEnabled(not self.db.enabled) end
-function PartyBeacon_Toggle() ns:Toggle() end   -- key binding
+function AAPartyBeacon_Toggle() ns:Toggle() end   -- key binding
 
 function ns:SetTestMode(on)
     self.testMode = on and true or nil
@@ -483,10 +483,10 @@ ns.eventFrame = ev
 local function OnEvent(event, arg1)
     if event == "ADDON_LOADED" then
         if arg1 ~= ADDON then return end
-        PartyBeaconDB = CopyDefaults(PartyBeaconDB or {}, DEFAULTS)
-        PartyBeaconDB.cvarRestore = PartyBeaconDB.cvarRestore or {}
-        PartyBeaconDB.errors = PartyBeaconDB.errors or {}
-        ns.db = PartyBeaconDB
+        AAPartyBeaconDB = CopyDefaults(AAPartyBeaconDB or {}, DEFAULTS)
+        AAPartyBeaconDB.cvarRestore = AAPartyBeaconDB.cvarRestore or {}
+        AAPartyBeaconDB.errors = AAPartyBeaconDB.errors or {}
+        ns.db = AAPartyBeaconDB
         ev:UnregisterEvent("ADDON_LOADED")
         if ns.CreateOptions then ns:Try("options window", ns.CreateOptions, ns) end
     elseif event == "PLAYER_LOGIN" then
@@ -581,9 +581,9 @@ local function Status()
     end
 end
 
-SLASH_PARTYBEACON1 = "/pb"
-SLASH_PARTYBEACON2 = "/partybeacon"
-SlashCmdList.PARTYBEACON = function(msg)
+SLASH_AAPARTYBEACON1 = "/pb"
+SLASH_AAPARTYBEACON2 = "/aapartybeacon"
+SlashCmdList.AAPARTYBEACON = function(msg)
     local cmd, arg = strtrim(msg or ""):lower():match("^(%S*)%s*(.-)$")
     local db = ns.db
     if cmd == "" or cmd == "options" or cmd == "config" then
@@ -627,5 +627,5 @@ SlashCmdList.PARTYBEACON = function(msg)
     end
 end
 
-BINDING_HEADER_PARTYBEACON = "PartyBeacon"
-BINDING_NAME_PARTYBEACON_TOGGLE = "Toggle party highlights"
+BINDING_HEADER_AAPARTYBEACON = "AAPartyBeacon"
+BINDING_NAME_AAPARTYBEACON_TOGGLE = "Toggle party highlights"

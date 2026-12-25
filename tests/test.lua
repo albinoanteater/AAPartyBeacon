@@ -1,4 +1,4 @@
--- Headless tests for PartyBeacon. Stubs just enough of the WoW API.
+-- Headless tests for AAPartyBeacon. Stubs just enough of the WoW API.
 --   node tests/run.js tests/test.lua
 
 unpack = table.unpack
@@ -179,7 +179,7 @@ C_NamePlate = {
 local ns = {}
 for _, f in ipairs({ "Core.lua", "Beacon.lua", "Options.lua" }) do
     local chunk = assert(loadfile(f))
-    chunk("PartyBeacon", ns)
+    chunk("AAPartyBeacon", ns)
 end
 local ev = ns.eventFrame
 local function fire(e, ...) ev.scripts.OnEvent(ev, e, ...) end
@@ -203,9 +203,9 @@ local function overlayOf(p)
 end
 
 -- ================================================================ tests
-fire("ADDON_LOADED", "PartyBeacon")
+fire("ADDON_LOADED", "AAPartyBeacon")
 ok(ns.db and ns.db.style == "arrow", "defaults applied")
-ok(PartyBeaconOptions ~= nil, "options frame built")
+ok(AAPartyBeaconOptions ~= nil, "options frame built")
 fire("PLAYER_LOGIN")
 ok(cvars.nameplateShowFriendlyPlayers == "0", "solo: friendly plates untouched")
 ok(not ns:IsActive(), "solo: inactive")
@@ -348,8 +348,8 @@ ns.db.namesOnly = false; ns:Refresh()
 ok(cvars.UnitNameFriendlyPlayerName == "0", "names only off: game names stay hidden while asked")
 ok(o1.holder.shown and o1.icon.texture:find("arrow") and p1.UnitFrame.alpha == 1, "names only off: previous look back")
 ns.db.hideGameNames = false
-SlashCmdList.PARTYBEACON("names on"); ok(ns.db.namesOnly and not o1.holder.shown, "/pb names on")
-SlashCmdList.PARTYBEACON("names off"); ok(not ns.db.namesOnly and o1.holder.shown, "/pb names off")
+SlashCmdList.AAPARTYBEACON("names on"); ok(ns.db.namesOnly and not o1.holder.shown, "/pb names on")
+SlashCmdList.AAPARTYBEACON("names off"); ok(not ns.db.namesOnly and o1.holder.shown, "/pb names off")
 
 -- secret (hidden) unit info: no error, plate left alone
 local errsBefore = #ns.db.errors
@@ -371,7 +371,7 @@ ok(overlayOf(pb) and overlayOf(pb).name.text == "Anduin", "broken unit recovers 
 removePlate("nameplate7")
 
 -- /pb debug
-SlashCmdList.PARTYBEACON("debug")
+SlashCmdList.AAPARTYBEACON("debug")
 local dbg = table.concat(ns.db.lastDebug, " ")
 ok(dbg:find("nameplateShowFriendlyPlayers=1") and dbg:find("toc 16001"), "/pb debug reports CVars and client")
 
@@ -462,7 +462,7 @@ ok(cvars.nameplateShowFriendlyNpcs == "0", "test mode off restores friendly NPC 
 
 -- ---------------------------------------------------- options window
 ns:ToggleOptions()
-ok(PartyBeaconOptions.shown, "options open")
+ok(AAPartyBeaconOptions.shown, "options open")
 -- find the style cycle button by its label text
 local styleBtn
 for _, f in ipairs(allFrames) do if f.text == "Arrow" and f.scripts.OnClick then styleBtn = f end end
@@ -474,20 +474,20 @@ if styleBtn then
     ok(ns.db.style == "none", "style cycles backward with wrap")
 end
 ns:ToggleOptions()
-ok(not PartyBeaconOptions.shown, "options close")
+ok(not AAPartyBeaconOptions.shown, "options close")
 
 -- ---------------------------------------------------- slash commands
-SlashCmdList.PARTYBEACON("style beam"); ok(ns.db.style == "beam", "/pb style")
-SlashCmdList.PARTYBEACON("name rainbow"); ok(ns.db.nameColorMode == "rainbow", "/pb name")
-SlashCmdList.PARTYBEACON("name off"); ok(ns.db.showName == false, "/pb name off")
-SlashCmdList.PARTYBEACON("size 500"); ok(ns.db.size == 128, "/pb size clamps")
-SlashCmdList.PARTYBEACON("markers instance"); ok(ns.db.worldIcons == "instance", "/pb markers")
-SlashCmdList.PARTYBEACON("off"); ok(ns.db.enabled == false, "/pb off")
+SlashCmdList.AAPARTYBEACON("style beam"); ok(ns.db.style == "beam", "/pb style")
+SlashCmdList.AAPARTYBEACON("name rainbow"); ok(ns.db.nameColorMode == "rainbow", "/pb name")
+SlashCmdList.AAPARTYBEACON("name off"); ok(ns.db.showName == false, "/pb name off")
+SlashCmdList.AAPARTYBEACON("size 500"); ok(ns.db.size == 128, "/pb size clamps")
+SlashCmdList.AAPARTYBEACON("markers instance"); ok(ns.db.worldIcons == "instance", "/pb markers")
+SlashCmdList.AAPARTYBEACON("off"); ok(ns.db.enabled == false, "/pb off")
 ns.db.cvarRestore.fake = "x"
-SlashCmdList.PARTYBEACON("reset")
+SlashCmdList.AAPARTYBEACON("reset")
 ok(ns.db.style == "arrow" and ns.db.enabled and ns.db.cvarRestore.fake == "x", "/pb reset keeps restore data")
 ns.db.cvarRestore.fake = nil
-SlashCmdList.PARTYBEACON("bogus"); ok(chat[#chat]:find("/pb status"), "unknown -> help")
+SlashCmdList.AAPARTYBEACON("bogus"); ok(chat[#chat]:find("/pb status"), "unknown -> help")
 
 -- ---------------------------------------------------- logout restores
 group.kind = "party"

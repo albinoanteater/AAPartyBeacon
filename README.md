@@ -1,4 +1,11 @@
-# PartyBeacon (WoW Forever)
+# AAPartyBeacon (WoW Forever)
+
+A personal fork of [PartyBeacon by QapHub](https://github.com/QapHub/PartyBeacon), for me and my friends. Changes from the original:
+- Turning test mode off puts friendly NPC nameplates back the way you had them.
+- NPCs keep their nameplates; only other players' (and their pets') are hidden.
+- `/pb gamenames on` works with any beacon style, not just Names only.
+
+**Coming from PartyBeacon?** Delete the old `PartyBeacon` folder first. Running both makes them fight over nameplates. Settings start fresh.
 
 Puts a beacon and a big, bright name tag over your party members' heads so you
 can pick them out of a crowd of players and NPCs.
@@ -35,7 +42,7 @@ You can also bind a toggle key under Key Bindings > AddOns.
 
 ## Troubleshooting
 - `/pb test` then target someone: if there's nothing to draw on, it says why in chat.
-- `/pb debug` prints the client version, the nameplate settings and the last error. Errors are also saved in `WTF\Account\<account>\SavedVariables\PartyBeacon.lua` on `/reload` or logout.
+- `/pb debug` prints the client version, the nameplate settings and the last error. Errors are also saved in `WTF\Account\<account>\SavedVariables\AAPartyBeacon.lua` on `/reload` or logout.
 
 ## Limits
 - Beacons and name tags are drawn on nameplates, because that's the only way an addon can attach anything to a character in the world. They show only when that person's nameplate is on screen and in range.
@@ -51,9 +58,9 @@ You can also bind a toggle key under Key Bindings > AddOns.
 
 ## Install
 Download this repo (Code > Download ZIP), and copy everything except `tools/` and
-`tests/` into a folder named `PartyBeacon` in
+`tests/` into a folder named `AAPartyBeacon` in
 `World of Warcraft\_forever_\Interface\AddOns\`, so the path ends in
-`AddOns\PartyBeacon\PartyBeacon.toc`. Restart the game or `/reload`.
+`AddOns\AAPartyBeacon\AAPartyBeacon.toc`. Restart the game or `/reload`.
 
 ## License
 MIT, see [LICENSE](LICENSE).
