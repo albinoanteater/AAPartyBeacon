@@ -13,7 +13,7 @@
 local ADDON, ns = ...
 _G.AAPartyBeacon = ns
 
-ns.version = "1.1.0-aa.1"
+ns.version = "1.1.0-aa.2"
 
 local DEFAULTS = {
     enabled        = true,
@@ -44,6 +44,7 @@ local DEFAULTS = {
     -- nameplate handling
     autoPlates     = true,       -- turn friendly nameplates on while grouped
     hideOthers     = true,       -- hide other friendly players' nameplates (and their pets')
+    npcNames       = true,       -- NPCs: floating name + title instead of a nameplate while grouped
     hidePartyPlate = false,      -- hide Blizzard's bar for party (beacon/name only)
     clickThrough   = true,       -- friendly plates don't eat mouse clicks
     farPlates      = false,      -- push nameplate range to the client maximum
@@ -279,10 +280,15 @@ function ns:ApplySettings()
     -- Without "always show", the modern engine only shows plates in combat.
     WantCVar("nameplateShowAll", plates)
     -- Test mode lets you preview on a friendly NPC, so show NPC plates then.
-    local npcs = (active and db.autoPlates and self.testMode) and "1" or nil
+    -- Otherwise keep NPC plates off, since a plate replaces the NPC's floating
+    -- name and title (<Innkeeper> etc.).
+    local npcs
+    if active and db.autoPlates and self.testMode then npcs = "1"
+    elseif active and db.npcNames then npcs = "0" end
     -- Once only: CVar names ignore case, so a second spelling would save our
     -- own "1" as the original and leave NPC plates on afterwards.
     WantCVar("nameplateShowFriendlyNpcs", npcs)
+    WantCVar("UnitNameNPC", (active and db.npcNames) and "1" or nil)
     WantCVar("nameplateMaxDistance", (active and db.farPlates) and "41" or nil)
     WantCVar("UnitNameFriendlyPlayerName", (active and db.hideGameNames) and "0" or nil)
 
@@ -425,7 +431,7 @@ function ns:Debug()
     add("platesTracked", p)
     for _, cv in ipairs({ "nameplateShowFriendlyPlayers", "nameplateShowFriends", "nameplateShowAll",
                           "nameplateShowEnemies", "nameplateShowFriendlyNpcs", "nameplateMaxDistance",
-                          "nameplateShowOnlyNameForFriendlyPlayerUnits", "UnitNameFriendlyPlayerName" }) do
+                          "nameplateShowOnlyNameForFriendlyPlayerUnits", "UnitNameFriendlyPlayerName", "UnitNameNPC" }) do
         add(cv, GetCVar(cv))
     end
     local tp = UnitExists("target") and C_NamePlate.GetNamePlateForUnit("target")
@@ -555,6 +561,7 @@ local function Help()
         "/pb test - preview on your current target (works solo)",
         "/pb names on|off - names only: just a coloured name, no beacon or bars",
         "/pb gamenames on|off - hide the game's own player names while grouped",
+        "/pb npcnames on|off - show NPC names and titles instead of nameplates while grouped",
         "/pb style arrow|chevron|diamond|beam|mark|hunter|none",
         "/pb color slot|class|custom|rainbow  (beacon colour)",
         "/pb name slot|class|custom|rainbow|off  (name colour)",
@@ -613,6 +620,10 @@ SlashCmdList.AAPARTYBEACON = function(msg)
         db.hideGameNames = (arg == "on"); ns:Refresh()
         Print(db.hideGameNames and "the game's own player names will be hidden while grouped"
             or "the game's own player names are left alone")
+    elseif cmd == "npcnames" and (arg == "on" or arg == "off") then
+        db.npcNames = (arg == "on"); ns:Refresh()
+        Print(db.npcNames and "NPCs show their name and title instead of a nameplate while grouped"
+            or "NPC names and nameplates are left alone")
     elseif cmd == "status" then Status()
     elseif cmd == "debug" then ns:Debug()
     elseif cmd == "reset" then
