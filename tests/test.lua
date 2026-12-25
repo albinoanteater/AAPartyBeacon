@@ -452,6 +452,15 @@ setUnit("npc", { guid = "C-9", name = "Guard", friend = true })
 local p5 = addPlate("nameplate5", "npc")
 ok(p5.UnitFrame.alpha == 1, "solo: nothing hidden")
 alias.target = "npc"
+ns:SetTestMode(true); flush()
+ok(cvars.nameplateShowFriendlyNpcs == "0", "test mode keeps NPC names, not plates")
+alias.target = "vendor"
+fire("PLAYER_TARGET_CHANGED"); flush()
+ok(chat[#chat]:find("Target a friendly player"), "test mode says to target a player")
+ns:SetTestMode(false); timers = {}
+-- the rest previews on an NPC, which needs the option off
+alias.target = "npc"
+ns.db.npcNames = false
 ns:SetTestMode(true)
 local o5 = overlayOf(p5)
 ok(o5 and o5.shown and o5.name.text == "Guard", "test mode highlights target")
@@ -467,6 +476,7 @@ fire("PLAYER_TARGET_CHANGED"); flush()
 ns:SetTestMode(false)
 ok(not o5.shown and cvars.nameplateShowFriendlyPlayers == "0", "test mode off cleans up")
 ok(cvars.nameplateShowFriendlyNpcs == "0", "test mode off restores friendly NPC plates")
+ns.db.npcNames = true
 
 -- ---------------------------------------------------- options window
 ns:ToggleOptions()
@@ -526,7 +536,7 @@ ok(npcState() == "10", "solo: NPC settings untouched")
 group.kind = "party"; ns:Refresh()
 ok(npcState() == "01", "grouped: NPC names on, NPC plates off")
 ns:SetTestMode(true)
-ok(cvars.nameplateShowFriendlyNpcs == "1", "grouped test mode: NPC plates on")
+ok(npcState() == "01", "grouped test mode: NPC names stay on")
 ns:SetTestMode(false)
 ok(npcState() == "01", "grouped test mode off: back to NPC names")
 SlashCmdList.AAPARTYBEACON("npcnames off")

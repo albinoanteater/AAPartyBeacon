@@ -284,7 +284,7 @@ function ns:CreateOptions()
     test:SetPoint("TOPLEFT", R, -52)
     test:SetScript("OnClick", function() ns:SetTestMode(not ns.testMode) end)
     Tooltip(test, "Shows the highlight on your current target so you can try styles while solo. "
-        .. "Target any friendly player or NPC outdoors.")
+        .. "Target any friendly player outdoors.")
     test.Update = function() test:SetText(ns.testMode and "Stop test" or "Test on my target") end
     widgets[#widgets + 1] = test
 

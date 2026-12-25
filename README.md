@@ -34,7 +34,7 @@ You can also bind a toggle key under Key Bindings > AddOns.
 - Hides other friendly players' nameplates (and their pets') so your party stands out. NPCs and your target are never hidden
 - Can hide Blizzard's bar on party members, leaving only the beacon and name
 - Can hide the game's own floating names for friendly players while you're grouped (`/pb gamenames on`). They come back when you leave group or log out
-- Shows NPCs' floating names and titles instead of nameplates while you're grouped (`/pb npcnames off` to leave them alone). Test mode turns NPC plates on for as long as it runs, so you can preview on an NPC
+- Shows NPCs' floating names and titles instead of nameplates while you're grouped (`/pb npcnames off` to leave them alone). With this on, preview test mode on a friendly player, not an NPC
 - Click-through friendly plates, max nameplate range, whole raid or just your subgroup
 
 **Shared world markers** (off by default)

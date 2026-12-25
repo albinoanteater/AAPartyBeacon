@@ -279,12 +279,12 @@ function ns:ApplySettings()
     WantCVar("nameplateShowFriends", plates)
     -- Without "always show", the modern engine only shows plates in combat.
     WantCVar("nameplateShowAll", plates)
-    -- Test mode lets you preview on a friendly NPC, so show NPC plates then.
-    -- Otherwise keep NPC plates off, since a plate replaces the NPC's floating
-    -- name and title (<Innkeeper> etc.).
+    -- Keep NPC plates off, since a plate replaces the NPC's floating name and
+    -- title (<Innkeeper> etc.). With that option off, test mode shows NPC
+    -- plates so you can preview on one.
     local npcs
-    if active and db.autoPlates and self.testMode then npcs = "1"
-    elseif active and db.npcNames then npcs = "0" end
+    if active and db.npcNames then npcs = "0"
+    elseif active and db.autoPlates and self.testMode then npcs = "1" end
     -- Once only: CVar names ignore case, so a second spelling would save our
     -- own "1" as the original and leave NPC plates on afterwards.
     WantCVar("nameplateShowFriendlyNpcs", npcs)
@@ -402,6 +402,9 @@ function ns:CheckTestTarget()
     local hint
     if plate or (inInstance and kind ~= "none" and Safe(UnitIsFriend("player", "target"))) then
         hint = "can't draw on that target: the game blocks addons from friendly nameplates inside instances."
+    elseif self.db.npcNames and Safe(UnitIsPlayer("target")) == false then
+        hint = "NPCs show names instead of nameplates, so there's nothing to attach the beacon to. "
+            .. "Target a friendly player to preview it."
     else
         hint = "your target has no nameplate showing, so there's nothing to attach the beacon to. "
             .. "Make sure nameplates are on (Options > Nameplates), the target is close and on screen, "
@@ -472,7 +475,7 @@ function ns:SetTestMode(on)
     self:Refresh()
     if on then
         Print("test mode |cff33ff33on|r - your current target is shown as a party member. "
-            .. "Target a friendly player or NPC outdoors to see it. |cffffff00/pb test|r again to stop.")
+            .. "Target a friendly player outdoors to see it. |cffffff00/pb test|r again to stop.")
         lastHint = nil
         C_Timer.After(0.5, function() ns:Try("test", ns.CheckTestTarget, ns) end)
     else
