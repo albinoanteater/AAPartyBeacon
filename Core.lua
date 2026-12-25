@@ -278,8 +278,9 @@ function ns:ApplySettings()
     WantCVar("nameplateShowAll", plates)
     -- Test mode lets you preview on a friendly NPC, so show NPC plates then.
     local npcs = (active and db.autoPlates and self.testMode) and "1" or nil
+    -- Once only: CVar names ignore case, so a second spelling would save our
+    -- own "1" as the original and leave NPC plates on afterwards.
     WantCVar("nameplateShowFriendlyNpcs", npcs)
-    WantCVar("nameplateShowFriendlyNPCs", npcs)
     WantCVar("nameplateMaxDistance", (active and db.farPlates) and "41" or nil)
     WantCVar("UnitNameFriendlyPlayerName", (active and db.namesOnly and db.hideGameNames) and "0" or nil)
 

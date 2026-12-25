@@ -138,8 +138,14 @@ local cvars = { nameplateShowFriendlyPlayers = "0", nameplateShowAll = "0",
                 nameplateShowFriendlyNpcs = "0", nameplateShowEnemies = "1",
                 nameplateMaxDistance = "20", UnitNameFriendlyPlayerName = "1" }
 local unknownSets = 0
-function GetCVar(n) return cvars[n] end
+-- CVar names are case-insensitive in the real client
+local function cvarKey(n)
+    for k in pairs(cvars) do if k:lower() == n:lower() then return k end end
+    return n
+end
+function GetCVar(n) return cvars[cvarKey(n)] end
 function SetCVar(n, v)
+    n = cvarKey(n)
     if combat then error("protected in combat") end
     if cvars[n] == nil then unknownSets = unknownSets + 1; return false end
     cvars[n] = tostring(v)
@@ -439,6 +445,7 @@ alias.target = "npc"
 fire("PLAYER_TARGET_CHANGED"); flush()
 ns:SetTestMode(false)
 ok(not o5.shown and cvars.nameplateShowFriendlyPlayers == "0", "test mode off cleans up")
+ok(cvars.nameplateShowFriendlyNpcs == "0", "test mode off restores friendly NPC plates")
 
 -- ---------------------------------------------------- options window
 ns:ToggleOptions()
