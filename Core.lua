@@ -28,7 +28,7 @@ local DEFAULTS = {
     style          = "arrow",    -- arrow | chevron | diamond | beam | mark | hunter | none
     colorMode      = "slot",     -- slot | class | custom | rainbow
     color          = { r = 0.20, g = 1.00, b = 0.40 },
-    size           = 44,
+    size           = 30,
     offset         = 0,          -- extra gap between name and beacon
     bob            = true,
     pulse          = true,
