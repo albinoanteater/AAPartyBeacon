@@ -204,7 +204,15 @@ end
 
 -- ================================================================ tests
 fire("ADDON_LOADED", "AAPartyBeacon")
-ok(ns.db and ns.db.style == "arrow", "defaults applied")
+local function hasDefaultLook()
+    local db = ns.db
+    return db.style == "chevron" and db.colorMode == "class" and db.size == 30 and not db.showName
+        and db.nameColorMode == "class" and not (db.bob or db.pulse or db.glow)
+end
+ok(ns.db and hasDefaultLook(), "defaults applied")
+-- the tests below exercise everything, so start from the full look
+for k, v in pairs({ style = "arrow", colorMode = "slot", size = 44, showName = true,
+                    nameColorMode = "slot", bob = true, pulse = true, glow = true }) do ns.db[k] = v end
 ok(AAPartyBeaconOptions ~= nil, "options frame built")
 fire("PLAYER_LOGIN")
 ok(cvars.nameplateShowFriendlyPlayers == "0", "solo: friendly plates untouched")
@@ -485,7 +493,7 @@ SlashCmdList.AAPARTYBEACON("markers instance"); ok(ns.db.worldIcons == "instance
 SlashCmdList.AAPARTYBEACON("off"); ok(ns.db.enabled == false, "/pb off")
 ns.db.cvarRestore.fake = "x"
 SlashCmdList.AAPARTYBEACON("reset")
-ok(ns.db.style == "arrow" and ns.db.enabled and ns.db.cvarRestore.fake == "x", "/pb reset keeps restore data")
+ok(hasDefaultLook() and ns.db.enabled and ns.db.cvarRestore.fake == "x", "/pb reset keeps restore data")
 ns.db.cvarRestore.fake = nil
 SlashCmdList.AAPARTYBEACON("bogus"); ok(chat[#chat]:find("/pb status"), "unknown -> help")
 

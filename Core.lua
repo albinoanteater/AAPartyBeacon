@@ -25,18 +25,18 @@ local DEFAULTS = {
     hideGameNames  = false,      -- hide the game's own friendly player names while grouped
 
     -- beacon over the head
-    style          = "arrow",    -- arrow | chevron | diamond | beam | mark | hunter | none
-    colorMode      = "slot",     -- slot | class | custom | rainbow
+    style          = "chevron",   -- arrow | chevron | diamond | beam | mark | hunter | none
+    colorMode      = "class",    -- slot | class | custom | rainbow
     color          = { r = 0.20, g = 1.00, b = 0.40 },
     size           = 30,
     offset         = 0,          -- extra gap between name and beacon
-    bob            = true,
-    pulse          = true,
-    glow           = true,
+    bob            = false,
+    pulse          = false,
+    glow           = false,
 
     -- big coloured name
-    showName       = true,
-    nameColorMode  = "slot",     -- slot | class | custom | rainbow
+    showName       = false,
+    nameColorMode  = "class",    -- slot | class | custom | rainbow
     nameColor      = { r = 0.25, g = 0.95, b = 1.00 },
     nameSize       = 16,
     nameOutline    = "THICKOUTLINE",
