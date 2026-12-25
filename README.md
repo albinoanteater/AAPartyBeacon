@@ -57,10 +57,14 @@ You can also bind a toggle key under Key Bindings > AddOns.
 - `tests/`: headless tests: `npm install fengari`, then `node tests/run.js tests/test.lua`
 
 ## Install
-Download this repo (Code > Download ZIP), and copy everything except `tools/` and
-`tests/` into a folder named `AAPartyBeacon` in
-`World of Warcraft\_forever_\Interface\AddOns\`, so the path ends in
-`AddOns\AAPartyBeacon\AAPartyBeacon.toc`. Restart the game or `/reload`.
+1. Download [AAPartyBeacon.zip](https://github.com/albinoanteater/AAPartyBeacon/releases/latest/download/AAPartyBeacon.zip) (always the latest version).
+2. Extract it into `World of Warcraft\_forever_\Interface\AddOns\`, so the path ends in `AddOns\AAPartyBeacon\AAPartyBeacon.toc`.
+3. Restart the game.
+
+Don't use Code > Download ZIP: its folder is called `AAPartyBeacon-main`, and WoW won't load it under that name.
+
+## Release
+Set the new version in `AAPartyBeacon.toc` and `Core.lua`, commit, then push a matching tag such as `v1.1.0-aa.2`. GitHub Actions tests, zips and publishes it.
 
 ## License
 MIT, see [LICENSE](LICENSE).

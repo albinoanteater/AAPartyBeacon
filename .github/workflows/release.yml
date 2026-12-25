@@ -1,0 +1,40 @@
+name: Release
+
+# Push a tag such as v1.1.0-aa.2 to publish AAPartyBeacon.zip.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check that the tag matches the addon version
+        run: |
+          Version="${GITHUB_REF_NAME#v}"
+          grep -qxF "## Version: $Version" AAPartyBeacon.toc
+          grep -qxF "ns.version = \"$Version\"" Core.lua
+
+      - name: Test
+        run: |
+          npm install --no-save fengari@0.1.5
+          node tests/run.js tests/test.lua
+
+      - name: Build ZIP
+        run: ./tools/build-zip.sh
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" AAPartyBeacon.zip --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" AAPartyBeacon.zip --verify-tag \
+              --title "AAPartyBeacon ${GITHUB_REF_NAME#v}" --generate-notes
+          fi
