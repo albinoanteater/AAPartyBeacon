@@ -276,8 +276,8 @@ function ns:CreateOptions()
     Check(f, "|cffffffffEnabled|r", "enabled", L, -52,
         "Master switch. Highlights only show while you're in a group (or in test mode).")
     Check(f, "|cffffffffNames only|r", "namesOnly", L + 112, -52,
-        "Just a big coloured name over party members: no beacon, no health bars, and every other "
-        .. "nameplate hidden. Your other settings are kept and come back when you turn this off.")
+        "Just a big coloured name over party members: no beacon, no health bars, and other "
+        .. "players' nameplates hidden. Your other settings are kept and come back when you turn this off.")
 
     local test = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
     test:SetSize(210, 24)
@@ -315,8 +315,8 @@ function ns:CreateOptions()
     Check(f, "Turn on friendly nameplates", "autoPlates", R, -114,
         "Beacons ride on nameplates, so friendly ones need to be on. Turned on while grouped "
         .. "and put back the way you had it when you leave group or log out.")
-    Lockable(Check(f, "Hide other friendly plates", "hideOthers", R, -138,
-        "Hides nameplates of other players and friendly NPCs, so only your party stands out. "
+    Lockable(Check(f, "Hide other players' plates", "hideOthers", R, -138,
+        "Hides nameplates of other friendly players and their pets, so your party stands out. NPCs are kept. "
         .. "Your current target is never hidden."), "hideOthers")
     Lockable(Check(f, "Hide party bars (beacon only)", "hidePartyPlate", R, -162,
         "Hides Blizzard's health bar/name on party members, leaving just the beacon and name tag."), "hidePartyPlate")

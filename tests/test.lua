@@ -110,6 +110,7 @@ function UnitExists(t) return U(t) ~= nil end
 function UnitGUID(t) local u = U(t); if u and u.secret then return SECRET end; return u and u.guid end
 function UnitName(t) local u = U(t); if u and u.nameError then error("boom") end; if u and u.secret then return SECRET end; return u and u.name end
 function UnitClass(t) local u = U(t); return u and u.class, u and u.class end
+function UnitPlayerControlled(t) local u = U(t); return u and (u.player or u.pet) or false end
 function UnitIsPlayer(t) local u = U(t); return u and u.player or false end
 function UnitIsUnit(a, b) local x, y = U(a), U(b); return x ~= nil and y ~= nil and x.guid == y.guid end
 function UnitIsFriend(_, t) local u = U(t); if u and u.secret then return SECRET end; return u and u.friend or false end
@@ -239,6 +240,14 @@ ok(p1.UnitFrame.alpha == 1, "party plate bar kept by default")
 setUnit("stranger", { guid = "P-9", name = "Rando", class = "WARRIOR", player = true, friend = true })
 local p2 = addPlate("nameplate2", "stranger")
 ok(p2.UnitFrame.alpha == 0, "other friendly plate hidden")
+setUnit("vendor", { guid = "C-20", name = "Vendor", friend = true })
+local pv = addPlate("nameplate20", "vendor")
+ok(pv.UnitFrame.alpha == 1, "friendly NPC plate stays visible while grouped")
+removePlate("nameplate20")
+setUnit("strangerpet", { guid = "Pet-1", name = "Fluffy", friend = true, pet = true })
+local pp = addPlate("nameplate21", "strangerpet")
+ok(pp.UnitFrame.alpha == 0, "other players' pets stay hidden")
+removePlate("nameplate21")
 ok(not overlayOf(p2), "stranger gets no overlay")
 
 setUnit("boar", { guid = "C-1", name = "Boar", friend = false })

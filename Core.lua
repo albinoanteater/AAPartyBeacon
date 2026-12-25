@@ -43,7 +43,7 @@ local DEFAULTS = {
 
     -- nameplate handling
     autoPlates     = true,       -- turn friendly nameplates on while grouped
-    hideOthers     = true,       -- hide every other friendly nameplate
+    hideOthers     = true,       -- hide other friendly players' nameplates (and their pets')
     hidePartyPlate = false,      -- hide Blizzard's bar for party (beacon/name only)
     clickThrough   = true,       -- friendly plates don't eat mouse clicks
     farPlates      = false,      -- push nameplate range to the client maximum
@@ -220,6 +220,8 @@ end
 function ns:ShouldHideOther(unit)
     if not (self:IsActive() and self:Eff("hideOthers")) then return false end
     if Safe(UnitIsUnit(unit, "target")) then return false end   -- never hide what you've clicked
+    -- NPCs keep their plates: a hidden plate also suppresses their floating name
+    if not Safe(UnitPlayerControlled(unit)) then return false end
     -- if the game won't tell us, leave the plate alone
     return Safe(UnitIsFriend("player", unit)) and not Safe(UnitCanAttack("player", unit)) and true or false
 end
@@ -557,7 +559,7 @@ local function Help()
         "/pb color slot|class|custom|rainbow  (beacon colour)",
         "/pb name slot|class|custom|rainbow|off  (name colour)",
         "/pb size <16-128>   /pb namesize <8-32>",
-        "/pb others on|off  (hide other friendly nameplates)",
+        "/pb others on|off  (hide other friendly players' nameplates)",
         "/pb markers off|instance|always  (shared raid icons)",
         "/pb status   /pb debug   /pb reset",
     }
