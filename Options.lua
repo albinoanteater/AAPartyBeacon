@@ -21,6 +21,11 @@ local SCOPES = {
     { "party", "My party / raid subgroup" },
     { "raid",  "Whole raid" },
 }
+local ENEMY_MODES = {
+    { "names",  "Names, plates in combat" },
+    { "plates", "Nameplates always" },
+    { "hide",   "Hidden" },
+}
 local MARKER_MODES = {
     { "off",      "Off" },
     { "instance", "Dungeons & raids only" },
@@ -239,7 +244,7 @@ function ns:CreateOptions()
     if self.options then return end
     local f = CreateFrame("Frame", "AAPartyBeaconOptions", UIParent, BACKDROP)
     self.options = f
-    f:SetSize(560, 640)
+    f:SetSize(560, 690)
     f:SetPoint("CENTER")
     f:SetFrameStrata("DIALOG")
     f:SetToplevel(true)
@@ -334,20 +339,24 @@ function ns:CreateOptions()
         "While you're grouped, NPCs show their floating name and title (such as <Innkeeper>) instead of a "
         .. "nameplate. Put back when you leave group or log out.")
 
-    Header(f, "Shared world markers", R, -344)
+    Cycle(f, "Enemies", "enemyMode", ENEMY_MODES, R, -336,
+        "While you're grouped. \"Names\" shows floating names, and nameplates once you're in combat. "
+        .. "\"Hidden\" hides their nameplates unless you target or fight them.")
+
+    Header(f, "Shared world markers", R, -390)
     local note = f:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    note:SetPoint("TOPLEFT", R, -368)
+    note:SetPoint("TOPLEFT", R, -414)
     note:SetWidth(240)
     note:SetJustifyH("LEFT")
     note:SetText("Inside dungeons and raids the game blocks addons from friendly nameplates, "
         .. "so beacons can't show there. This puts real raid icons on party members instead. "
         .. "|cffffaa00Everyone in the group sees them.|r It never takes an icon that's "
         .. "already in use and only clears icons it placed.")
-    Cycle(f, "Place markers", "worldIcons", MARKER_MODES, R, -454)
+    Cycle(f, "Place markers", "worldIcons", MARKER_MODES, R, -500)
     local iconLabel = f:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    iconLabel:SetPoint("TOPLEFT", R + 4, -498)
+    iconLabel:SetPoint("TOPLEFT", R + 4, -544)
     iconLabel:SetText("Icon for each party member")
-    for i = 1, 4 do IconPicker(f, i, R + 4 + (i - 1) * 40, -514) end
+    for i = 1, 4 do IconPicker(f, i, R + 4 + (i - 1) * 40, -560) end
 
     local reset = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
     reset:SetSize(120, 22)

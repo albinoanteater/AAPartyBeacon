@@ -3,6 +3,7 @@
 A personal fork of [PartyBeacon by QapHub](https://github.com/QapHub/PartyBeacon), for me and my friends. Changes from the original:
 - Turning test mode off puts friendly NPC nameplates back the way you had them.
 - NPCs keep their names and titles while you're grouped; only other players' (and their pets') nameplates are hidden.
+- Enemies keep their names out of combat, with a choice of names, nameplates or hidden.
 - `/pb gamenames on` works with any beacon style, not just Names only.
 
 **Coming from PartyBeacon?** Delete the old `PartyBeacon` folder first. Running both makes them fight over nameplates. Settings start fresh.
@@ -30,11 +31,12 @@ You can also bind a toggle key under Key Bindings > AddOns.
 - Size and outline
 
 **Nameplates**
-- Turns friendly player nameplates and "always show nameplates" on while you're grouped, and puts your settings back when you leave or log out (WoW Forever only shows nameplates in combat unless "always show" is on). If you had "always show" off, enemy nameplates are kept combat-only (plus your target), the way you had them.
+- Turns friendly player nameplates and "always show nameplates" on while you're grouped, and puts your settings back when you leave or log out (WoW Forever only shows nameplates in combat unless "always show" is on).
 - Hides other friendly players' nameplates (and their pets') so your party stands out. NPCs and your target are never hidden
 - Can hide Blizzard's bar on party members, leaving only the beacon and name
 - Can hide the game's own floating names for friendly players while you're grouped (`/pb gamenames on`). They come back when you leave group or log out
 - Shows NPCs' floating names and titles instead of nameplates while you're grouped (`/pb npcnames off` to leave them alone). With this on, preview test mode on a friendly player, not an NPC
+- Enemies while you're grouped (`/pb enemies names|plates|hide`): floating names with nameplates in combat (default), nameplates all the time, or hidden unless you target or fight them
 - Click-through friendly plates, max nameplate range, whole raid or just your subgroup
 
 **Shared world markers** (off by default)
@@ -65,7 +67,7 @@ You can also bind a toggle key under Key Bindings > AddOns.
 Don't use Code > Download ZIP: its folder is called `AAPartyBeacon-main`, and WoW won't load it under that name.
 
 ## Release
-Set the new version in `AAPartyBeacon.toc` and `Core.lua`, commit, then push a matching tag such as `v1.1.0-aa.3`. GitHub Actions tests, zips and publishes it.
+Set the new version in `AAPartyBeacon.toc` and `Core.lua`, commit, then push a matching tag such as `v1.1.0-aa.4`. GitHub Actions tests, zips and publishes it.
 
 ## License
 MIT, see [LICENSE](LICENSE).

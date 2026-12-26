@@ -13,7 +13,7 @@
 local ADDON, ns = ...
 _G.AAPartyBeacon = ns
 
-ns.version = "1.1.0-aa.2"
+ns.version = "1.1.0-aa.3"
 
 local DEFAULTS = {
     enabled        = true,
@@ -45,6 +45,7 @@ local DEFAULTS = {
     autoPlates     = true,       -- turn friendly nameplates on while grouped
     hideOthers     = true,       -- hide other friendly players' nameplates (and their pets')
     npcNames       = true,       -- NPCs: floating name + title instead of a nameplate while grouped
+    enemyMode      = "names",    -- names (nameplates in combat) | plates | hide
     hidePartyPlate = false,      -- hide Blizzard's bar for party (beacon/name only)
     clickThrough   = true,       -- friendly plates don't eat mouse clicks
     farPlates      = false,      -- push nameplate range to the client maximum
@@ -227,11 +228,12 @@ function ns:ShouldHideOther(unit)
     return Safe(UnitIsFriend("player", unit)) and not Safe(UnitCanAttack("player", unit)) and true or false
 end
 
--- We turn "always show nameplates" on so party plates appear out of combat.
--- If you had it off, enemy plates would suddenly show all the time too, so
--- keep them the way you had them: only in combat (or when targeted).
+-- We turn "always show nameplates" on so party plates appear out of combat,
+-- which brings enemy plates along. A hidden plate still replaces the enemy's
+-- floating name, so only hide them when asked to ("hide"). "names" turns enemy
+-- plates off out of combat instead, see ApplySettings.
 function ns:ShouldHideEnemy(unit)
-    if not self:IsActive() or self.db.cvarRestore.nameplateShowAll ~= "0" then return false end
+    if not (self:IsActive() and self.db.autoPlates and self.db.enemyMode == "hide") then return false end
     if Safe(UnitIsUnit(unit, "target")) then return false end
     if not Safe(UnitCanAttack("player", unit)) then return false end
     if not self.inCombat then return true end
@@ -288,7 +290,19 @@ function ns:ApplySettings()
     -- Once only: CVar names ignore case, so a second spelling would save our
     -- own "1" as the original and leave NPC plates on afterwards.
     WantCVar("nameplateShowFriendlyNpcs", npcs)
-    WantCVar("UnitNameNPC", (active and db.npcNames) and "1" or nil)
+    -- Enemies. In "names" mode their plates are off until a fight starts; this
+    -- runs again on PLAYER_REGEN_DISABLED, just before settings lock for combat.
+    local mode = (active and db.autoPlates) and db.enemyMode or nil
+    local enemyPlates, enemyNames
+    if mode == "names" then
+        enemyNames = "1"
+        if not self.inCombat then enemyPlates = "0" end
+    elseif mode == "plates" then enemyPlates = "1"
+    elseif mode == "hide" then enemyNames = "0" end
+    WantCVar("nameplateShowEnemies", enemyPlates)
+    WantCVar("UnitNameEnemyPlayerName", enemyNames)
+    -- one setting covers the names of friendly and hostile NPCs
+    WantCVar("UnitNameNPC", ((active and db.npcNames) or mode == "names") and "1" or nil)
     WantCVar("nameplateMaxDistance", (active and db.farPlates) and "41" or nil)
     WantCVar("UnitNameFriendlyPlayerName", (active and db.hideGameNames) and "0" or nil)
 
@@ -434,7 +448,8 @@ function ns:Debug()
     add("platesTracked", p)
     for _, cv in ipairs({ "nameplateShowFriendlyPlayers", "nameplateShowFriends", "nameplateShowAll",
                           "nameplateShowEnemies", "nameplateShowFriendlyNpcs", "nameplateMaxDistance",
-                          "nameplateShowOnlyNameForFriendlyPlayerUnits", "UnitNameFriendlyPlayerName", "UnitNameNPC" }) do
+                          "nameplateShowOnlyNameForFriendlyPlayerUnits", "UnitNameFriendlyPlayerName", "UnitNameNPC",
+                          "UnitNameEnemyPlayerName" }) do
         add(cv, GetCVar(cv))
     end
     local tp = UnitExists("target") and C_NamePlate.GetNamePlateForUnit("target")
@@ -516,10 +531,11 @@ local function OnEvent(event, arg1)
         if ns.unitPlate[arg1] then ns:UpdatePlate(arg1) end
     elseif event == "PLAYER_REGEN_ENABLED" then
         ns.inCombat = false
-        if ns.pendingSettings then ns:ApplySettings() end
+        ns:ApplySettings()
         ns:RefreshPlates()
     elseif event == "PLAYER_REGEN_DISABLED" then
         ns.inCombat = true
+        ns:ApplySettings()
         ns:RefreshPlates()
     elseif event == "UNIT_FLAGS" then
         if ns.unitPlate[arg1] then ns:UpdatePlate(arg1) end
@@ -554,6 +570,10 @@ end
 -- slash commands
 -- ---------------------------------------------------------------------------
 local STYLES = { arrow = 1, chevron = 1, diamond = 1, beam = 1, mark = 1, hunter = 1, none = 1 }
+local ENEMY_MODES = {
+    names = "floating names, nameplates in combat", plates = "nameplates all the time",
+    hide = "hidden unless targeted or fighting",
+}
 local COLORS = { slot = 1, class = 1, custom = 1, rainbow = 1 }
 
 local function Help()
@@ -565,6 +585,7 @@ local function Help()
         "/pb names on|off - names only: just a coloured name, no beacon or bars",
         "/pb gamenames on|off - hide the game's own player names while grouped",
         "/pb npcnames on|off - show NPC names and titles instead of nameplates while grouped",
+        "/pb enemies names|plates|hide - how enemies look while grouped",
         "/pb style arrow|chevron|diamond|beam|mark|hunter|none",
         "/pb color slot|class|custom|rainbow  (beacon colour)",
         "/pb name slot|class|custom|rainbow|off  (name colour)",
@@ -627,6 +648,8 @@ SlashCmdList.AAPARTYBEACON = function(msg)
         db.npcNames = (arg == "on"); ns:Refresh()
         Print(db.npcNames and "NPCs show their name and title instead of a nameplate while grouped"
             or "NPC names and nameplates are left alone")
+    elseif cmd == "enemies" and ENEMY_MODES[arg] then
+        db.enemyMode = arg; ns:Refresh(); Print("enemies: " .. ENEMY_MODES[arg])
     elseif cmd == "status" then Status()
     elseif cmd == "debug" then ns:Debug()
     elseif cmd == "reset" then

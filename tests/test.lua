@@ -263,9 +263,12 @@ ok(cvars.UnitNameFriendlyPlayerName == "1", "arrow mode: game player names resto
 ok(not overlayOf(p2), "stranger gets no overlay")
 
 setUnit("boar", { guid = "C-1", name = "Boar", friend = false })
+ok(ns.db.enemyMode == "names" and cvars.nameplateShowEnemies == "0", "enemies: plates off out of combat, so names show")
 local p3 = addPlate("nameplate3", "boar")
--- you had "always show" off, so enemy plates stay combat-only like before
-ok(p3.UnitFrame.alpha == 0, "enemy plate hidden out of combat (as before the addon)")
+ok(p3.UnitFrame.alpha == 1, "enemies: names mode never hides a plate")
+SlashCmdList.AAPARTYBEACON("enemies hide")
+ok(cvars.nameplateShowEnemies == "1", "enemies: hide mode leaves the plate setting alone")
+ok(p3.UnitFrame.alpha == 0, "enemy plate hidden out of combat")
 alias.target = "boar"; fire("PLAYER_TARGET_CHANGED")
 ok(p3.UnitFrame.alpha == 1, "targeted enemy plate shown")
 alias.target = nil; fire("PLAYER_TARGET_CHANGED")
@@ -276,9 +279,9 @@ ok(p3.UnitFrame.alpha == 1, "in combat: enemy fighting shows")
 units.boar.fighting = nil
 fire("PLAYER_REGEN_ENABLED")
 ok(p3.UnitFrame.alpha == 0, "after combat: hidden again")
-ns.db.cvarRestore.nameplateShowAll = "1"; ns:RefreshPlates()
-ok(p3.UnitFrame.alpha == 1, "enemy plates untouched if you already had always-show on")
-ns.db.cvarRestore.nameplateShowAll = "0"; ns:RefreshPlates()
+SlashCmdList.AAPARTYBEACON("enemies plates")
+ok(p3.UnitFrame.alpha == 1 and cvars.nameplateShowEnemies == "1", "enemies: plates mode shows them all")
+SlashCmdList.AAPARTYBEACON("enemies names")
 
 -- targeting the stranger shows their plate again
 alias.target = "stranger"
@@ -530,6 +533,7 @@ ok(cvars.nameplateShowFriends == "0", "classic client: restored")
 ns.testMode = nil
 cvars = { nameplateShowFriendlyPlayers = "0", nameplateShowAll = "0", nameplateShowFriendlyNpcs = "1",
           UnitNameNPC = "0", UnitNameFriendlyPlayerName = "1", nameplateMaxDistance = "20" }
+ns.db.enemyMode = "plates"   -- "names" mode needs UnitNameNPC on too
 local function npcState() return cvars.nameplateShowFriendlyNpcs .. cvars.UnitNameNPC end
 group.kind = nil; ns:Refresh()
 ok(npcState() == "10", "solo: NPC settings untouched")
@@ -545,6 +549,35 @@ SlashCmdList.AAPARTYBEACON("npcnames on")
 ok(npcState() == "01", "/pb npcnames on")
 group.kind = nil; ns:Refresh()
 ok(npcState() == "10", "left group: NPC settings restored")
+ns.db.enemyMode = "names"
+
+-- ---------------------------------------------------- enemies
+cvars = { nameplateShowFriendlyPlayers = "0", nameplateShowAll = "0", nameplateShowFriendlyNpcs = "0",
+          nameplateShowEnemies = "1", UnitNameNPC = "0", UnitNameEnemyPlayerName = "0" }
+local function enemyState() return cvars.nameplateShowEnemies .. cvars.UnitNameEnemyPlayerName .. cvars.UnitNameNPC end
+ns:Refresh()
+ok(enemyState() == "100", "solo: enemy settings untouched")
+group.kind = "party"; ns:Refresh()
+ok(enemyState() == "011", "grouped: enemy names, no plates")
+fire("PLAYER_REGEN_DISABLED"); combat = true          -- the event comes just before the lockdown
+ok(enemyState() == "111", "fight starts: enemy plates back")
+combat = false; fire("PLAYER_REGEN_ENABLED")
+ok(enemyState() == "011", "fight over: enemy names again")
+fire("PLAYER_REGEN_DISABLED"); combat = true
+group.kind = nil; ns:Refresh()
+combat = false; fire("PLAYER_REGEN_ENABLED")
+ok(enemyState() == "100", "left group mid-fight: enemy settings restored after it")
+group.kind = "party"; ns:Refresh()
+ns.db.npcNames = false; ns:Refresh()
+ok(cvars.UnitNameNPC == "1", "enemy names don't need the NPC names option")
+ns.db.npcNames = true
+ns.db.autoPlates = false; ns:Refresh()
+ok(cvars.nameplateShowEnemies == "1" and cvars.UnitNameEnemyPlayerName == "0", "nameplate handling off: enemies left alone")
+ns.db.autoPlates = true
+SlashCmdList.AAPARTYBEACON("enemies nonsense")
+ok(ns.db.enemyMode == "names", "bad enemy mode ignored")
+fire("PLAYER_LOGOUT")
+ok(enemyState() == "100", "logout: enemy settings restored")
 
 print(string.format("%d passed, %d failed", pass, fail))
 if fail > 0 then error("tests failed") end

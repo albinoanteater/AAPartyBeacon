@@ -1,6 +1,6 @@
 name: Release
 
-# Push a tag such as v1.1.0-aa.3 to publish AAPartyBeacon.zip.
+# Push a tag such as v1.1.0-aa.4 to publish AAPartyBeacon.zip.
 on:
   push:
     tags: ['v*']
